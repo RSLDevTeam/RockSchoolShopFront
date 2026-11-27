@@ -4839,7 +4839,7 @@
                                     "default_value": "",
                                     "maxlength": "",
                                     "allow_in_bindings": 0,
-                                    "placeholder": "https:\/\/",
+                                    "placeholder": "https://",
                                     "prepend": "",
                                     "append": "",
                                     "parent_repeater": "field_6a3ba3c6a829c"
@@ -5292,6 +5292,125 @@
                     ],
                     "min": "",
                     "max": ""
+                },
+                "layout_dropdown_link_selector": {
+                    "key": "layout_dropdown_link_selector",
+                    "name": "dropdown_links",
+                    "label": "Dropdown links",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_dropdown_link_title",
+                            "label": "Title",
+                            "name": "title",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_dropdown_link_label",
+                            "label": "Dropdown label",
+                            "name": "select_label",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 1,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "Choose an option"
+                        },
+                        {
+                            "key": "field_dropdown_link_placeholder",
+                            "label": "Placeholder",
+                            "name": "placeholder",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "Please select"
+                        },
+                        {
+                            "key": "field_dropdown_link_button",
+                            "label": "Default button text",
+                            "name": "button_text",
+                            "type": "text",
+                            "instructions": "Used when a row’s link has no link text.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "View selection"
+                        },
+                        {
+                            "key": "field_dropdown_link_items",
+                            "label": "Options",
+                            "name": "options",
+                            "type": "repeater",
+                            "instructions": "",
+                            "required": 1,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "min": 1,
+                            "max": 0,
+                            "layout": "row",
+                            "button_label": "Add option",
+                            "collapsed": "field_dropdown_link_text",
+                            "sub_fields": [
+                                {
+                                    "key": "field_dropdown_link_text",
+                                    "label": "Text",
+                                    "name": "text",
+                                    "type": "text",
+                                    "instructions": "",
+                                    "required": 1,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "",
+                                        "class": "",
+                                        "id": ""
+                                    }
+                                },
+                                {
+                                    "key": "field_dropdown_link_link",
+                                    "label": "Link",
+                                    "name": "link",
+                                    "type": "link",
+                                    "instructions": "Set the URL, optional button text, and whether to open in a new tab.",
+                                    "required": 1,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "",
+                                        "class": "",
+                                        "id": ""
+                                    },
+                                    "return_format": "array"
+                                }
+                            ]
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
                 }
             },
             "min": "",
@@ -5324,5 +5443,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1788447000
+    "modified": 1795794850
 }
