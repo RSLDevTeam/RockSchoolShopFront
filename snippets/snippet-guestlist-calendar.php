@@ -67,12 +67,7 @@ $render_cards = static function (array $items): void {
             </div>
 
             <div class="guestlist-calendar-card__body">
-                <h3>
-                    <?php echo esc_html($item['name']); ?>
-                    <?php if ('' !== $access_type) : ?>
-                        <span class="guestlist-calendar-discipline"><?php echo esc_html(ucfirst($access_type)); ?></span>
-                    <?php endif; ?>
-                </h3>
+                <h3><?php echo esc_html($item['name']); ?></h3>
                 <?php if (!empty($item['description'])) : ?>
                     <p class="guestlist-calendar-description"><?php echo esc_html($item['description']); ?></p>
                 <?php endif; ?>
