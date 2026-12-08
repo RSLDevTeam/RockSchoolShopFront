@@ -34,6 +34,10 @@ if ($show_sticky_cta) {
 
 $render_cards = static function (array $items): void {
     foreach ($items as $item) {
+        $access_type = trim((string) ($item['access_type'] ?? ''));
+        $trial_url = 'class' === $item['type'] && 'trial' === $access_type && !empty($item['book_url'])
+            ? add_query_arg('is_trial', '1', $item['book_url'])
+            : '';
         $timestamp = !empty($item['date']) ? strtotime($item['date']) : false;
         $day_name = $timestamp ? date('l', $timestamp) : '';
         $short_day = $timestamp ? date('D', $timestamp) : '';
@@ -63,7 +67,12 @@ $render_cards = static function (array $items): void {
             </div>
 
             <div class="guestlist-calendar-card__body">
-                <h3><?php echo esc_html($item['name']); ?></h3>
+                <h3>
+                    <?php echo esc_html($item['name']); ?>
+                    <?php if ('' !== $access_type) : ?>
+                        <span class="guestlist-calendar-discipline"><?php echo esc_html(ucfirst($access_type)); ?></span>
+                    <?php endif; ?>
+                </h3>
                 <?php if (!empty($item['description'])) : ?>
                     <p class="guestlist-calendar-description"><?php echo esc_html($item['description']); ?></p>
                 <?php endif; ?>
@@ -93,9 +102,16 @@ $render_cards = static function (array $items): void {
                 </p>
             </div>
 
-            <a class="guestlist-calendar-cta" href="<?php echo esc_url($item['book_url']); ?>" target="_blank" rel="noopener noreferrer">
-                <?php esc_html_e('Book now', 'rockschool'); ?>
-            </a>
+            <div class="guestlist-calendar-booking-actions">
+                <a class="guestlist-calendar-cta" href="<?php echo esc_url($item['book_url']); ?>" target="_blank" rel="noopener noreferrer">
+                    <?php esc_html_e('Book now', 'rockschool'); ?>
+                </a>
+                <?php if ('' !== $trial_url) : ?>
+                    <a class="guestlist-calendar-cta" href="<?php echo esc_url($trial_url); ?>" target="_blank" rel="noopener noreferrer">
+                        <?php esc_html_e('Book trial', 'rockschool'); ?>
+                    </a>
+                <?php endif; ?>
+            </div>
         </article>
         <?php
     }
