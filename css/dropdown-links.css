@@ -1,6 +1,7 @@
 .dropdown-links { padding: 5rem 1.5rem; }
 .dropdown-links__inner { max-width: 48rem; margin-inline: auto; }
 .dropdown-links__title { margin: 0 0 2rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; }
+.dropdown-links__title--center { text-align: center; }
 .dropdown-links__label { display: block; margin-bottom: .75rem; font-size: 1rem; font-weight: 600; }
 .dropdown-links__controls { display: flex; align-items: stretch; gap: 1rem; flex-wrap: wrap; }
 .dropdown-links__select {

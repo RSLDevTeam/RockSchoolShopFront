@@ -5300,6 +5300,21 @@
                     "display": "block",
                     "sub_fields": [
                         {
+                            "key": "field_dropdown_link_section_id",
+                            "label": "Section ID",
+                            "name": "section_id",
+                            "type": "text",
+                            "instructions": "Optional anchor ID, without the # (for example: instruments).",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "placeholder": "instruments"
+                        },
+                        {
                             "key": "field_dropdown_link_title",
                             "label": "Title",
                             "name": "title",
@@ -5312,6 +5327,30 @@
                                 "class": "",
                                 "id": ""
                             }
+                        },
+                        {
+                            "key": "field_dropdown_link_title_alignment",
+                            "label": "Title alignment",
+                            "name": "title_alignment",
+                            "type": "select",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "choices": {
+                                "left": "Left",
+                                "center": "Centre"
+                            },
+                            "default_value": "left",
+                            "return_format": "value",
+                            "multiple": 0,
+                            "allow_null": 0,
+                            "ui": 0,
+                            "ajax": 0
                         },
                         {
                             "key": "field_dropdown_link_label",
@@ -5443,5 +5482,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1795794850
+    "modified": 1796820593
 }

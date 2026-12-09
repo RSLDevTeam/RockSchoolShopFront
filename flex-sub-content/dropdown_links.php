@@ -12,14 +12,19 @@ if (!$dropdown_items) {
 
 $dropdown_id = wp_unique_id('dropdown-links-');
 $dropdown_title = get_sub_field('title');
+$dropdown_section_id = trim((string) get_sub_field('section_id'));
+$dropdown_title_class = 'dropdown-links__title';
+if ('center' === get_sub_field('title_alignment')) {
+    $dropdown_title_class .= ' dropdown-links__title--center';
+}
 $dropdown_label = get_sub_field('select_label') ?: __('Choose an option', 'rockschool');
 $dropdown_placeholder = get_sub_field('placeholder') ?: __('Please select', 'rockschool');
 $dropdown_button = get_sub_field('button_text') ?: __('View selection', 'rockschool');
 ?>
-<section class="dropdown-links module-<?php echo esc_attr($flex_index); ?>" data-dropdown-links data-button-text="<?php echo esc_attr($dropdown_button); ?>">
+<section<?php if ('' !== $dropdown_section_id) : ?> id="<?php echo esc_attr($dropdown_section_id); ?>"<?php endif; ?> class="dropdown-links module-<?php echo esc_attr($flex_index); ?>" data-dropdown-links data-button-text="<?php echo esc_attr($dropdown_button); ?>">
     <div class="dropdown-links__inner">
         <?php if ($dropdown_title) : ?>
-            <h2 class="dropdown-links__title"><?php echo esc_html($dropdown_title); ?></h2>
+            <h2 class="<?php echo esc_attr($dropdown_title_class); ?>"><?php echo esc_html($dropdown_title); ?></h2>
         <?php endif; ?>
         <label class="dropdown-links__label" for="<?php echo esc_attr($dropdown_id); ?>"><?php echo esc_html($dropdown_label); ?></label>
         <div class="dropdown-links__controls">
