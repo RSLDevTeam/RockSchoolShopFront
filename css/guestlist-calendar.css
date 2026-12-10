@@ -223,6 +223,13 @@
   width: fit-content;
 }
 
+.guestlist-calendar-booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: auto;
+}
+
 .guestlist-calendar-sticky-cta {
   background: #4cadc2;
   box-shadow: 0 14px 32px rgba(19, 34, 56, 0.22);
