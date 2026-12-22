@@ -46,6 +46,7 @@ function rsl_shopfront_normalize_guestlist_item(array $item, string $type, strin
 
     return [
         'type'            => $type,
+        'is_all_day'      => !empty($class['is_all_day']),
         'access_type'     => sanitize_text_field($item['access_type'] ?? ''),
         'id'              => absint($item['id'] ?? 0),
         'name'            => sanitize_text_field($is_lesson ? ($item['topic'] ?? ($class['name'] ?? '')) : ($item['name'] ?? '')),
@@ -73,7 +74,7 @@ function rsl_shopfront_get_guestlist_calendar_data(int $backstage_franchise_id) 
     }
 
     $guestlist_url = rsl_shopfront_get_guestlist_url();
-    $cache_key = 'rsl_guestlist_calendar_v3_' . md5($guestlist_url . '|' . $backstage_franchise_id);
+    $cache_key = 'rsl_guestlist_calendar_v4_' . md5($guestlist_url . '|' . $backstage_franchise_id);
     $cached = get_transient($cache_key);
     if (is_array($cached)) {
         return $cached;
@@ -144,6 +145,7 @@ function rsl_shopfront_normalize_guestlist_embed_item(array $item, string $type)
 
     return [
         'type'            => $type,
+        'is_all_day'      => !empty($item['is_all_day']),
         'access_type'     => sanitize_text_field($item['access_type'] ?? ''),
         'id'              => absint($item['id'] ?? 0),
         'name'            => sanitize_text_field($item['name'] ?? ''),
@@ -166,7 +168,7 @@ function rsl_shopfront_get_guestlist_calendar_data_by_embed_key(string $embed_ke
     }
 
     $guestlist_url = rsl_shopfront_get_guestlist_url();
-    $cache_key = 'rsl_guestlist_embed_v3_' . md5($guestlist_url . '|' . $embed_key);
+    $cache_key = 'rsl_guestlist_embed_v4_' . md5($guestlist_url . '|' . $embed_key);
     $cached = get_transient($cache_key);
     if (is_array($cached)) {
         return $cached;

@@ -42,7 +42,8 @@ $render_cards = static function (array $items): void {
         $day_name = $timestamp ? date('l', $timestamp) : '';
         $short_day = $timestamp ? date('D', $timestamp) : '';
         $date_label = $timestamp ? date('j M Y', $timestamp) : '';
-        $start_timestamp = !empty($item['start_time']) ? strtotime($item['start_time']) : false;
+        $all_day = !empty($item['is_all_day']);
+        $start_timestamp = !$all_day && !empty($item['start_time']) ? strtotime($item['start_time']) : false;
         $end_timestamp = !empty($item['end_time']) ? strtotime($item['end_time']) : false;
         $time_label = $start_timestamp ? date('g:i a', $start_timestamp) : '';
         $duration = $start_timestamp && $end_timestamp ? max(0, (int) (($end_timestamp - $start_timestamp) / 60)) : '';
@@ -83,8 +84,12 @@ $render_cards = static function (array $items): void {
                 <div class="guestlist-calendar-meta">
                     <div><strong><?php echo esc_html(ucfirst($item['type'])); ?></strong><small><?php esc_html_e('type', 'rockschool'); ?></small></div>
                     <div><strong><?php echo esc_html($short_day ?: '—'); ?></strong><small><?php esc_html_e('day', 'rockschool'); ?></small></div>
-                    <div><strong><?php echo esc_html($time_label ?: '—'); ?></strong><small><?php esc_html_e('time', 'rockschool'); ?></small></div>
-                    <div><strong><?php echo esc_html('' !== $duration ? $duration : '—'); ?></strong><small><?php echo esc_html('' !== $duration ? _n('min', 'mins', $duration, 'rockschool') : __('mins', 'rockschool')); ?></small></div>
+                    <?php if ($all_day) : ?>
+                        <div style="grid-column: span 2; align-content: center"><strong><?php esc_html_e('All day', 'rockschool'); ?></strong></div>
+                    <?php else : ?>
+                        <div><strong><?php echo esc_html($time_label ?: '—'); ?></strong><small><?php esc_html_e('time', 'rockschool'); ?></small></div>
+                        <div><strong><?php echo esc_html('' !== $duration ? $duration : '—'); ?></strong><small><?php echo esc_html('' !== $duration ? _n('min', 'mins', $duration, 'rockschool') : __('mins', 'rockschool')); ?></small></div>
+                    <?php endif; ?>
                 </div>
 
                 <p class="guestlist-calendar-detail">
