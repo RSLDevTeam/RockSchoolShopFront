@@ -74,7 +74,7 @@ function rsl_shopfront_get_guestlist_calendar_data(int $backstage_franchise_id) 
     }
 
     $guestlist_url = rsl_shopfront_get_guestlist_url();
-    $cache_key = 'rsl_guestlist_calendar_v4_' . md5($guestlist_url . '|' . $backstage_franchise_id);
+    $cache_key = 'rsl_guestlist_calendar_v5_' . md5($guestlist_url . '|' . $backstage_franchise_id);
     $cached = get_transient($cache_key);
     if (is_array($cached)) {
         return $cached;
@@ -134,6 +134,7 @@ function rsl_shopfront_get_guestlist_calendar_data(int $backstage_franchise_id) 
         'lessons'        => $lessons,
     ];
 
+    $calendar['expires_at'] = time() + 5 * MINUTE_IN_SECONDS;
     set_transient($cache_key, $calendar, 5 * MINUTE_IN_SECONDS);
 
     return $calendar;
@@ -168,7 +169,7 @@ function rsl_shopfront_get_guestlist_calendar_data_by_embed_key(string $embed_ke
     }
 
     $guestlist_url = rsl_shopfront_get_guestlist_url();
-    $cache_key = 'rsl_guestlist_embed_v4_' . md5($guestlist_url . '|' . $embed_key);
+    $cache_key = 'rsl_guestlist_embed_v5_' . md5($guestlist_url . '|' . $embed_key);
     $cached = get_transient($cache_key);
     if (is_array($cached)) {
         return $cached;
@@ -212,10 +213,72 @@ function rsl_shopfront_get_guestlist_calendar_data_by_embed_key(string $embed_ke
         'classes'        => $classes,
         'lessons'        => $lessons,
     ];
+    $calendar['expires_at'] = time() + 5 * MINUTE_IN_SECONDS;
     set_transient($cache_key, $calendar, 5 * MINUTE_IN_SECONDS);
 
     return $calendar;
 }
+
+// The page may outlive a WordPress nonce. Sign only the public calendar source
+// so cached pages can request it without allowing arbitrary upstream lookups.
+function rsl_shopfront_calendar_placeholder(string $embed_key, int $franchise_id): void {
+    if ('' === $embed_key && $franchise_id <= 0) {
+        return;
+    }
+
+    $source = '' !== $embed_key ? 'embed:' . $embed_key : 'provider:' . $franchise_id;
+    $id = wp_unique_id('guestlist-calendar-');
+    ?>
+    <div id="<?php echo esc_attr($id); ?>" data-calendar-source="<?php echo esc_attr($source); ?>"
+         data-signature="<?php echo esc_attr(wp_hash('rsl_guestlist_calendar|' . $source)); ?>"
+         data-endpoint="<?php echo esc_url(admin_url('admin-ajax.php', 'relative')); ?>">
+        <div data-calendar-content></div>
+        <p role="status" data-calendar-loading><?php esc_html_e('Loading classes and lessons…', 'rockschool'); ?></p>
+        <div class="guestlist-calendar-actions" data-calendar-error hidden>
+            <p role="alert"><?php esc_html_e('The calendar could not be loaded.', 'rockschool'); ?></p>
+            <button type="button"><?php esc_html_e('Try again', 'rockschool'); ?></button>
+        </div>
+        <a class="guestlist-calendar-sticky-cta is-hidden" href="#<?php echo esc_attr($id); ?>" data-calendar-jump hidden
+           aria-label="<?php esc_attr_e('Jump to booking calendar', 'rockschool'); ?>">
+            <?php esc_html_e('Book a class', 'rockschool'); ?>
+        </a>
+    </div>
+    <?php
+}
+
+function rsl_shopfront_load_calendar(): void {
+    nocache_headers();
+    $source = isset($_POST['source']) && is_string($_POST['source']) ? wp_unslash($_POST['source']) : '';
+    $signature = $_POST['signature'] ?? '';
+    if (!$source || !is_string($signature) || !hash_equals(wp_hash('rsl_guestlist_calendar|' . $source), $signature)) {
+        wp_send_json_error(null, 403);
+    }
+
+    [$type, $value] = explode(':', $source, 2);
+    $calendar = 'embed' === $type
+        ? rsl_shopfront_get_guestlist_calendar_data_by_embed_key($value)
+        : rsl_shopfront_get_guestlist_calendar_data((int) $value);
+    if (is_wp_error($calendar)) {
+        wp_send_json_error(null, 503);
+    }
+
+    // Do not resend hundreds of cards on a refresh if the schedule is unchanged.
+    $expires = $calendar['expires_at'];
+    unset($calendar['expires_at']);
+    $version = md5(wp_json_encode($calendar));
+    $result = [
+        'version' => $version,
+        'refreshIn' => max(1, $expires - time()),
+    ];
+    if (($_POST['version'] ?? '') !== $version) {
+        ob_start();
+        get_template_part('snippets/snippet', 'guestlist-calendar', ['calendar' => $calendar]);
+        $result['html'] = ob_get_clean();
+    }
+    wp_send_json_success($result);
+}
+add_action('wp_ajax_rsl_guestlist_calendar', 'rsl_shopfront_load_calendar');
+add_action('wp_ajax_nopriv_rsl_guestlist_calendar', 'rsl_shopfront_load_calendar');
 
 function rsl_shopfront_enqueue_provider_calendar_assets(): void {
     $post_id = get_queried_object_id();

@@ -1,16 +1,10 @@
 <?php
-$backstage_franchise_id = absint($args['backstage_franchise_id'] ?? rsl_shopfront_get_backstage_franchise_id(get_the_ID()));
-$calendar = is_array($args['calendar'] ?? null)
-    ? $args['calendar']
-    : rsl_shopfront_get_guestlist_calendar_data($backstage_franchise_id);
-
-if (is_wp_error($calendar)) {
-    if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('Guestlist provider calendar: ' . $calendar->get_error_message());
-    }
+if (!isset($args['calendar'])) {
+    rsl_shopfront_calendar_placeholder($args['embed_key'] ?? '', $args['backstage_franchise_id'] ?? 0);
     return;
 }
 
+$calendar = $args['calendar'];
 $classes = $calendar['classes'] ?? [];
 $lessons = $calendar['lessons'] ?? [];
 $default_tab = !empty($classes) ? 'classes' : 'lessons';
@@ -25,12 +19,6 @@ foreach ($all_items as $item) {
     }
 }
 ksort($days);
-
-$calendar_id = function_exists('wp_unique_id') ? wp_unique_id('guestlist-calendar-') : uniqid('guestlist-calendar-', false);
-$show_sticky_cta = !empty($all_items) && empty($GLOBALS['rsl_shopfront_guestlist_sticky_cta_rendered']);
-if ($show_sticky_cta) {
-    $GLOBALS['rsl_shopfront_guestlist_sticky_cta_rendered'] = true;
-}
 
 $render_cards = static function (array $items): void {
     foreach ($items as $item) {
@@ -118,13 +106,7 @@ $render_cards = static function (array $items): void {
 };
 ?>
 
-<?php if ($show_sticky_cta) : ?>
-    <a class="guestlist-calendar-sticky-cta" href="#<?php echo esc_attr($calendar_id); ?>" data-calendar-sticky-cta aria-label="<?php esc_attr_e('Jump to booking calendar', 'rockschool'); ?>">
-        <?php esc_html_e('Book a class', 'rockschool'); ?>
-    </a>
-<?php endif; ?>
-
-<section id="<?php echo esc_attr($calendar_id); ?>" class="guestlist-provider-calendar" data-guestlist-calendar data-default-tab="<?php echo esc_attr($default_tab); ?>" data-aos="zoom-in">
+<section class="guestlist-provider-calendar" data-guestlist-calendar data-default-tab="<?php echo esc_attr($default_tab); ?>">
     <header class="guestlist-provider-calendar__header">
         <div>
             <h2><?php esc_html_e('Upcoming classes & lessons', 'rockschool'); ?></h2>
