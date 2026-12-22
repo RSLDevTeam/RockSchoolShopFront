@@ -30,47 +30,6 @@ function rsl_shopfront_guestlist_price($amount, string $currency = 'gbp'): strin
     return $symbol . number_format((float) $amount, 2);
 }
 
-function rsl_shopfront_next_guestlist_class_date($date, $start_time = ''): string {
-    $date = is_string($date) ? substr(trim($date), 0, 10) : '';
-    if ('' === $date) {
-        return '';
-    }
-
-    try {
-        $timezone = function_exists('wp_timezone') ? wp_timezone() : new DateTimeZone(date_default_timezone_get());
-        $class_date = (new DateTimeImmutable($date, $timezone))->setTime(0, 0);
-        $today = (new DateTimeImmutable('now', $timezone))->setTime(0, 0);
-    } catch (Exception $e) {
-        return $date;
-    }
-
-    $next_date = $class_date;
-    if ($next_date < $today) {
-        $days_since_start = (int) $next_date->diff($today)->format('%a');
-        $weeks_since_start = intdiv($days_since_start, 7);
-        if ($weeks_since_start > 0) {
-            $next_date = $next_date->modify('+' . $weeks_since_start . ' weeks');
-        }
-        if ($next_date < $today) {
-            $next_date = $next_date->modify('+1 week');
-        }
-    }
-
-    $start_time = is_string($start_time) ? trim($start_time) : '';
-    if ($next_date->format('Y-m-d') === $today->format('Y-m-d') && '' !== $start_time) {
-        try {
-            $class_start = new DateTimeImmutable($next_date->format('Y-m-d') . ' ' . $start_time, $timezone);
-            if ($class_start <= new DateTimeImmutable('now', $timezone)) {
-                $next_date = $next_date->modify('+1 week');
-            }
-        } catch (Exception $e) {
-            return $next_date->format('Y-m-d');
-        }
-    }
-
-    return $next_date->format('Y-m-d');
-}
-
 function rsl_shopfront_normalize_guestlist_item(array $item, string $type, string $guestlist_url): array {
     $is_lesson = 'lesson' === $type;
     $class = $is_lesson && is_array($item['course_class'] ?? null) ? $item['course_class'] : $item;
@@ -78,7 +37,7 @@ function rsl_shopfront_normalize_guestlist_item(array $item, string $type, strin
     $instructor = is_array($item['instructor'] ?? null) ? ($item['instructor']['name'] ?? '') : '';
     $date = $is_lesson
         ? ($item['lesson_date'] ?? '')
-        : rsl_shopfront_next_guestlist_class_date($item['start_date'] ?? '', $item['start_time'] ?? '');
+        : ($item['next_lesson_date'] ?? '');
     $date = is_string($date) ? substr($date, 0, 10) : '';
     $currency = strtolower((string) ($class['currency'] ?? 'gbp'));
     $price_amount = $is_lesson
@@ -93,8 +52,8 @@ function rsl_shopfront_normalize_guestlist_item(array $item, string $type, strin
         'description'     => sanitize_text_field($class['description'] ?? ''),
         'discipline'      => sanitize_text_field($discipline),
         'date'            => $date,
-        'start_time'      => sanitize_text_field($item['start_time'] ?? ''),
-        'end_time'        => sanitize_text_field($item['end_time'] ?? ''),
+        'start_time'      => sanitize_text_field($is_lesson ? ($item['start_time'] ?? '') : ($item['next_start_time'] ?? '')),
+        'end_time'        => sanitize_text_field($is_lesson ? ($item['end_time'] ?? '') : ($item['next_end_time'] ?? '')),
         'instructor'      => sanitize_text_field($instructor),
         'price_formatted' => rsl_shopfront_guestlist_price($price_amount, $currency),
         'recurrence'      => sanitize_text_field($class['recurrence_description'] ?? ''),
@@ -114,7 +73,7 @@ function rsl_shopfront_get_guestlist_calendar_data(int $backstage_franchise_id) 
     }
 
     $guestlist_url = rsl_shopfront_get_guestlist_url();
-    $cache_key = 'rsl_guestlist_calendar_v2_' . md5($guestlist_url . '|' . $backstage_franchise_id);
+    $cache_key = 'rsl_guestlist_calendar_v3_' . md5($guestlist_url . '|' . $backstage_franchise_id);
     $cached = get_transient($cache_key);
     if (is_array($cached)) {
         return $cached;
@@ -180,10 +139,7 @@ function rsl_shopfront_get_guestlist_calendar_data(int $backstage_franchise_id) 
 }
 
 function rsl_shopfront_normalize_guestlist_embed_item(array $item, string $type): array {
-    $is_lesson = 'lesson' === $type;
-    $date = $is_lesson
-        ? ($item['date'] ?? '')
-        : rsl_shopfront_next_guestlist_class_date($item['date'] ?? '', $item['start_time'] ?? '');
+    $date = $item['date'] ?? '';
     $date = is_string($date) ? substr($date, 0, 10) : '';
 
     return [
@@ -210,7 +166,7 @@ function rsl_shopfront_get_guestlist_calendar_data_by_embed_key(string $embed_ke
     }
 
     $guestlist_url = rsl_shopfront_get_guestlist_url();
-    $cache_key = 'rsl_guestlist_embed_v2_' . md5($guestlist_url . '|' . $embed_key);
+    $cache_key = 'rsl_guestlist_embed_v3_' . md5($guestlist_url . '|' . $embed_key);
     $cached = get_transient($cache_key);
     if (is_array($cached)) {
         return $cached;
